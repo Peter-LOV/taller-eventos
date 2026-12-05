@@ -1,0 +1,89 @@
+### Coleccion de solicitudes (VS Code: extension "REST Client" | IntelliJ: nativo)
+@gw = http://localhost:8090
+@pagos = http://localhost:8100
+@mgmt = http://localhost:15672
+
+### ---------- Saga: crear pedido (Java -> gRPC Go + REST Python -> outbox -> eventos) ----------
+POST {{gw}}/api/pedidos
+Content-Type: application/json
+
+{ "clienteId": "cli-001", "productoId": 1, "cantidad": 2, "medioPago": "TARJETA_OK" }
+
+###
+# Copie el pedidoId de la respuesta anterior y sustituyalo aqui
+GET {{gw}}/api/pedidos/00000000-0000-0000-0000-000000000000
+
+###
+GET {{gw}}/api/pedidos/00000000-0000-0000-0000-000000000000/saga
+
+###
+GET {{gw}}/api/pedidos
+
+### ---------- Compensacion: tarjeta rechazada (termina en CANCELADO) ----------
+POST {{gw}}/api/pedidos
+Content-Type: application/json
+
+{ "clienteId": "cli-002", "productoId": 2, "cantidad": 3, "medioPago": "TARJETA_RECHAZADA" }
+
+### ---------- Errores esperados ----------
+# 404 producto inexistente
+POST {{gw}}/api/pedidos
+Content-Type: application/json
+
+{ "clienteId": "cli-001", "productoId": 9999, "cantidad": 1, "medioPago": "TARJETA_OK" }
+
+###
+# 409 stock insuficiente
+POST {{gw}}/api/pedidos
+Content-Type: application/json
+
+{ "clienteId": "cli-001", "productoId": 1, "cantidad": 100000, "medioPago": "TARJETA_OK" }
+
+###
+# 422 rechazado por riesgo (cliente bloqueado)
+POST {{gw}}/api/pedidos
+Content-Type: application/json
+
+{ "clienteId": "bloqueado-77", "productoId": 1, "cantidad": 1, "medioPago": "TARJETA_OK" }
+
+###
+# 400 validacion
+POST {{gw}}/api/pedidos
+Content-Type: application/json
+
+{ "clienteId": "", "productoId": 1, "cantidad": 0, "medioPago": "TARJETA_OK" }
+
+### ---------- Python (REST) por el Gateway ----------
+POST {{gw}}/api/riesgo/evaluar
+Content-Type: application/json
+
+{ "clienteId": "cli-001", "monto": "1799.80" }
+
+###
+GET {{gw}}/api/pagos
+
+### ---------- Go (consulta HTTP) por el Gateway ----------
+GET {{gw}}/api/inventario/productos
+
+###
+GET {{gw}}/api/inventario/stock/1
+
+### ---------- Outbox de Java (evidencia P08) ----------
+GET {{gw}}/api/pedidos/admin/outbox?soloPendientes=true
+
+### ---------- Administracion de pruebas (puerto directo de pagos) ----------
+GET {{pagos}}/admin/fallo
+
+###
+POST {{pagos}}/admin/fallo
+Content-Type: application/json
+
+{ "tipo": "transitorio", "restantes": 2 }
+
+###
+GET {{pagos}}/admin/eventos-procesados?tipo=InventarioReservado&limite=3
+
+### ---------- RabbitMQ: colas (Basic Auth con el usuario y contrasena de .env) ----------
+# Ejemplo (reemplace usuario:contrasena por Base64 de "RABBITMQ_USER:RABBITMQ_PASS")
+GET {{mgmt}}/api/queues/eventos
+Authorization: Basic ZXZlbnRvczpjYW1iaWFyX3JhYmJpdA==

@@ -28,7 +28,7 @@ Formato: `tipo(ámbito): resumen en minúsculas, en presente, sin punto final` (
 
 | Parte | Rama | Responsable | Carpetas / archivos |
 |---|---|---|---|
-| Integrante A | `feature/infra-gateway-docs` | <!-- nombre --> | `Dockerfile`, `README.md`, `api-gateway/`, `docker-compose.yml`, `docker/`, `docs/`, `eureka-server/`, `rabbitmq/`, `requests.http` |
+| Peter Orrala | `feature/infra-gateway-docs` | <!-- nombre --> | `Dockerfile`, `README.md`, `api-gateway/`, `docker-compose.yml`, `docker/`, `docs/`, `eureka-server/`, `rabbitmq/`, `requests.http` |
 | Integrante B | `feature/java-pedidos` | <!-- nombre --> | `servicio-pedidos/` |
 | Integrante C | `feature/python-pruebas` | <!-- nombre --> | `scripts/`, `servicio-pagos/` |
 | Integrante D | `feature/go-inventario` | <!-- nombre --> | `servicio-inventario/` |

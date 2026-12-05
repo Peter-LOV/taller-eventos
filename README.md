@@ -9,7 +9,7 @@ como una **Saga** sobre **RabbitMQ**, con Transactional Outbox, idempotencia, re
 
 | Integrante | Rol | Carpeta / archivos |
 |---|---|---|
-| <!-- completar nombre --> | A · Infraestructura, RabbitMQ, Eureka, Gateway y documentación | `docker/`, `rabbitmq/`, `Dockerfile`, `docker-compose.yml`, `eureka-server/`, `api-gateway/`, `docs/INFORME_PRUEBAS.md` |
+| Peter Orrala | A · Infraestructura, RabbitMQ, Eureka, Gateway y documentación | `docker/`, `rabbitmq/`, `Dockerfile`, `docker-compose.yml`, `eureka-server/`, `api-gateway/`, `docs/INFORME_PRUEBAS.md` |
 | <!-- completar nombre --> | B · Servicio Java (Saga, Outbox, gRPC, REST) | `servicio-pedidos/` |
 | <!-- completar nombre --> | C · Servicio Python y pruebas P01-P10 | `servicio-pagos/`, `scripts/` |
 | <!-- completar nombre --> | D · Servicio Go (gRPC, consumidores, compensación) | `servicio-inventario/` |

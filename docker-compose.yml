@@ -1,0 +1,190 @@
+name: eventos
+
+x-java-env: &java-env
+  EUREKA_URL: http://eureka:8761/eureka
+  JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
+
+x-rabbit-env: &rabbit-env
+  RABBITMQ_HOST: rabbitmq
+  RABBITMQ_PORT: "5672"
+  RABBITMQ_VHOST: eventos
+  RABBITMQ_USER: ${RABBITMQ_USER:?Defina RABBITMQ_USER en .env}
+  RABBITMQ_PASS: ${RABBITMQ_PASS:?Defina RABBITMQ_PASS en .env}
+
+x-db-env: &db-env
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_NAME: ${POSTGRES_DB:-eventos}
+
+x-pagos: &pagos
+  build: {context: ./servicio-pagos}
+  image: eventos/servicio-pagos:latest
+
+services:
+  # ------------------------- Infraestructura -------------------------
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: ${POSTGRES_DB:-eventos}
+      PEDIDOS_DB_PASSWORD: ${PEDIDOS_DB_PASSWORD:?Defina PEDIDOS_DB_PASSWORD en .env}
+      PAGOS_DB_PASSWORD: ${PAGOS_DB_PASSWORD:?Defina PAGOS_DB_PASSWORD en .env}
+      INVENTARIO_DB_PASSWORD: ${INVENTARIO_DB_PASSWORD:?Defina INVENTARIO_DB_PASSWORD en .env}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./docker/postgres-init.sh:/docker-entrypoint-initdb.d/01-init.sh:ro
+    ports:
+      - "${PG_PORT:-5440}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-admin} -d ${POSTGRES_DB:-eventos}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:?Defina RABBITMQ_USER en .env}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS:?Defina RABBITMQ_PASS en .env}
+      RABBITMQ_DEFAULT_VHOST: eventos   # vhost propio del laboratorio (evita el "%2F" de "/" en las URLs de la API)
+    volumes:
+      - rabbit_data:/var/lib/rabbitmq
+    ports:
+      - "${RABBITMQ_PORT:-5672}:5672"
+      - "${RABBITMQ_MGMT_PORT:-15672}:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 12
+      start_period: 20s
+
+  # Declara exchanges, colas, DLQ y bindings y termina (restart: no)
+  rabbit-init:
+    image: curlimages/curl:8.8.0
+    entrypoint: ["/bin/sh", "/scripts/declare-topology.sh"]
+    environment:
+      <<: *rabbit-env
+    volumes:
+      - ./rabbitmq/declare-topology.sh:/scripts/declare-topology.sh:ro
+    depends_on:
+      rabbitmq: {condition: service_healthy}
+    restart: "no"
+
+  eureka:
+    build: {context: ., args: {MODULE: eureka-server}}
+    image: eventos/eureka-server:latest
+    environment:
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx256m"
+    ports:
+      - "${EUREKA_PORT:-8762}:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8761/actuator/health | grep -q UP"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+
+  gateway:
+    build: {context: ., args: {MODULE: api-gateway}}
+    image: eventos/api-gateway:latest
+    environment:
+      <<: *java-env
+      INSTANCE_ID: gateway-1
+      RUTA_PAGOS_URL: http://pagos-api:8000
+      RUTA_INVENTARIO_URL: http://inventario:8081
+    depends_on:
+      eureka: {condition: service_healthy}
+    ports:
+      - "${GATEWAY_PORT:-8090}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8080/actuator/health | grep -q UP"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 25s
+
+  # ------------------------- Servicio A - Java (Spring Boot): Pedidos y coordinacion de la Saga -------------------------
+  pedidos:
+    build: {context: ., args: {MODULE: servicio-pedidos}}
+    image: eventos/servicio-pedidos:latest
+    environment:
+      <<: [*java-env, *rabbit-env, *db-env]
+      INSTANCE_ID: pedidos-1
+      DB_USER: pedidos_user
+      DB_PASSWORD: ${PEDIDOS_DB_PASSWORD:?Defina PEDIDOS_DB_PASSWORD en .env}
+      INVENTARIO_GRPC_HOST: inventario
+      INVENTARIO_GRPC_PORT: "9090"
+      PAGOS_BASE_URL: http://pagos-api:8000
+    depends_on:
+      eureka: {condition: service_healthy}
+      postgres: {condition: service_healthy}
+      rabbit-init: {condition: service_completed_successfully}
+    ports:
+      - "${PEDIDOS_PORT:-8093}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8080/actuator/health | grep -q UP"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
+
+  # ------------------------- Servicio B - Python (FastAPI): Pagos y riesgo -------------------------
+  # Dos contenedores de la MISMA imagen: la API REST (sincrona) y el worker (consumidor + outbox).
+  # Separados para poder detener el consumidor sin perder la API (pruebas P02 y P03).
+  pagos-api:
+    <<: *pagos
+    environment:
+      <<: [*rabbit-env, *db-env]
+      DB_USER: pagos_user
+      DB_PASSWORD: ${PAGOS_DB_PASSWORD:?Defina PAGOS_DB_PASSWORD en .env}
+    command: ["uvicorn", "app.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    ports:
+      - "${PAGOS_API_PORT:-8100}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=2)"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 10s
+
+  pagos-worker:
+    <<: *pagos
+    environment:
+      <<: [*rabbit-env, *db-env]
+      DB_USER: pagos_user
+      DB_PASSWORD: ${PAGOS_DB_PASSWORD:?Defina PAGOS_DB_PASSWORD en .env}
+    command: ["python", "-m", "app.worker"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      rabbit-init: {condition: service_completed_successfully}
+
+  # ------------------------- Servicio C - Go: Inventario (gRPC + consumidor + outbox) -------------------------
+  inventario:
+    build: {context: ., dockerfile: servicio-inventario/Dockerfile}
+    image: eventos/servicio-inventario:latest
+    environment:
+      <<: [*rabbit-env, *db-env]
+      DB_USER: inventario_user
+      DB_PASSWORD: ${INVENTARIO_DB_PASSWORD:?Defina INVENTARIO_DB_PASSWORD en .env}
+      HTTP_ADDR: ":8081"
+      GRPC_ADDR: ":9090"
+    depends_on:
+      postgres: {condition: service_healthy}
+      rabbit-init: {condition: service_completed_successfully}
+    ports:
+      - "${INVENTARIO_HTTP_PORT:-8101}:8081"
+      - "${INVENTARIO_GRPC_PORT:-9090}:9090"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8081/health >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  pg_data:
+  rabbit_data:

@@ -1,0 +1,9 @@
+target/
+.env
+_LEEME_*.md
+__pycache__/
+*.pyc
+.venv/
+.idea/
+.vscode/
+*.iml

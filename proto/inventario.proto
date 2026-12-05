@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package inventario.v1;
+
+option java_package = "com.taller.pedidos.grpc";
+option java_multiple_files = true;
+option java_outer_classname = "InventarioProto";
+option go_package = "inventario/gen/inventariopb;inventariopb";
+
+// Contrato SINCRONO Java (servicio-pedidos) -> Go (servicio-inventario).
+// Los clientes y servidores se GENERAN a partir de este archivo (no se escriben a mano).
+service Inventario {
+  // Consulta existencia, disponibilidad y precio ANTES de crear el pedido. No modifica el estado.
+  rpc VerificarDisponibilidad (VerificarRequest) returns (VerificarResponse);
+}
+
+message VerificarRequest {
+  int64 producto_id = 1;
+  int32 cantidad = 2;
+}
+
+message VerificarResponse {
+  bool existe = 1;
+  bool disponible = 2;
+  int32 stock_actual = 3;
+  string precio_unitario = 4;  // decimal como texto ("899.90"): evita errores de coma flotante
+  string nombre = 5;
+  string mensaje = 6;
+}

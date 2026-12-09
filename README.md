@@ -4,8 +4,8 @@ Evolución del proyecto anterior (tienda en línea). Un **pedido** es un proceso
 inventario → procesar pago) coordinado como una **Saga por coreografía** sobre **RabbitMQ**, con **Transactional Outbox**,
 **idempotencia**, reintentos limitados, **DLQ**, comunicación **REST** (Java → Python) y **gRPC** (Java → Go).
 
-- **Equipo:** <!-- Peter Leonardo Orrala Villon, Skay Gisell Alvarado Rodriguez, Amy Damaris Tomala Silvestre, Ismael Jarek Anchundia Catuto -->
-- **Video demostrativo:** <!-- https://drive.google.com/file/d/14RnaFz4_G2Vq8RIHbXopuGU7HTkBeci1/view?usp=sharing -->
+- **Equipo:**  Peter Leonardo Orrala Villon, Skay Gisell Alvarado Rodriguez, Amy Damaris Tomala Silvestre, Ismael Jarek Anchundia Catuto
+- **Video demostrativo:** https://drive.google.com/file/d/14RnaFz4_G2Vq8RIHbXopuGU7HTkBeci1/view?usp=sharing 
 
 ## 1. Arquitectura
 

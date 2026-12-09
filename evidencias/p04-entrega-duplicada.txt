@@ -1,0 +1,49 @@
+﻿**********************
+Inicio de la transcripción de Windows PowerShell
+Hora de inicio: 20261209021343
+Nombre de usuario: LAPTOP-VBOM54K9\DAMARIS
+Usuario RunAs: LAPTOP-VBOM54K9\DAMARIS
+Nombre de la configuración: 
+Máquina: LAPTOP-VBOM54K9 (Microsoft Windows NT 10.0.26300.0)
+Aplicación host: C:\windows\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "c:\Users\DAMARIS\AppData\Local\Programs\Microsoft VS Code\b26542a094\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Id. de proceso: 30348
+PSVersion: 5.1.26100.10068
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10068
+BuildVersion: 10.0.26100.10068
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+--- Preparacion: un pedido normal hasta CONFIRMADO
+Pedido 6d3a3580-7e51-4d7c-8dec-a5e13287a71e -> CONFIRMADO
+Evento a duplicar: tipo=InventarioReservado eventId=c3908c56-47ad-4781-b585-445cac33d2d8
+ANTES    -> pagos=1 | stock producto 1=20 | estado pedido=CONFIRMADO
+--- Reenviando 3 veces el MISMO evento al exchange tienda.eventos (llega a pagos y a pedidos)
+  reenvio 1 -> enrutado=True
+  reenvio 2 -> enrutado=True
+  reenvio 3 -> enrutado=True
+DESPUES  -> pagos=1 | stock producto 1=20 | estado pedido=CONFIRMADO
+RESULTADO: el efecto de negocio NO se duplico (idempotencia verificada).
+--- Trazas de idempotencia en los consumidores (Python y Java)
+
+pagos-worker-1  | 2026-12-09 07:13:48,101 INFO [pagos.worker] [IDEMPOTENCIA] duplicado ignorado
+eventId=c3908c56-47ad-4781-b585-445cac33d2d8 pedidoId=6d3a3580-7e51-4d7c-8dec-a5e13287a71e
+pedidos-1       | 2026-12-09T07:13:48.080Z  INFO 1 --- [servicio-pedidos] [ntContainer#0-1] com.taller.pedidos.SagaService           :
+[IDEMPOTENCIA] duplicado ignorado eventId=c3908c56-47ad-4781-b585-445cac33d2d8 tipo=InventarioReservado
+pedidoId=6d3a3580-7e51-4d7c-8dec-a5e13287a71e
+pagos-worker-1  | 2026-12-09 07:13:48,154 INFO [pagos.worker] [IDEMPOTENCIA] duplicado ignorado
+eventId=c3908c56-47ad-4781-b585-445cac33d2d8 pedidoId=6d3a3580-7e51-4d7c-8dec-a5e13287a71e
+pagos-worker-1  | 2026-12-09 07:13:48,240 INFO [pagos.worker] [IDEMPOTENCIA] duplicado ignorado
+eventId=c3908c56-47ad-4781-b585-445cac33d2d8 pedidoId=6d3a3580-7e51-4d7c-8dec-a5e13287a71e
+pedidos-1       | 2026-12-09T07:13:48.133Z  INFO 1 --- [servicio-pedidos] [ntContainer#0-1] com.taller.pedidos.SagaService           :
+[IDEMPOTENCIA] duplicado ignorado eventId=c3908c56-47ad-4781-b585-445cac33d2d8 tipo=InventarioReservado
+pedidoId=6d3a3580-7e51-4d7c-8dec-a5e13287a71e
+pedidos-1       | 2026-12-09T07:13:48.223Z  INFO 1 --- [servicio-pedidos] [ntContainer#0-1] com.taller.pedidos.SagaService           :
+[IDEMPOTENCIA] duplicado ignorado eventId=c3908c56-47ad-4781-b585-445cac33d2d8 tipo=InventarioReservado
+pedidoId=6d3a3580-7e51-4d7c-8dec-a5e13287a71e
+**********************
+Fin de la transcripción de Windows PowerShell
+Hora de finalización: 20261209021352
+**********************

@@ -1,0 +1,36 @@
+﻿**********************
+Inicio de la transcripción de Windows PowerShell
+Hora de inicio: 20261209022012
+Nombre de usuario: LAPTOP-VBOM54K9\DAMARIS
+Usuario RunAs: LAPTOP-VBOM54K9\DAMARIS
+Nombre de la configuración: 
+Máquina: LAPTOP-VBOM54K9 (Microsoft Windows NT 10.0.26300.0)
+Aplicación host: C:\windows\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "c:\Users\DAMARIS\AppData\Local\Programs\Microsoft VS Code\b26542a094\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Id. de proceso: 30348
+PSVersion: 5.1.26100.10068
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10068
+BuildVersion: 10.0.26100.10068
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Mensajes en la DLQ antes: 0
+--- Publicando un mensaje con JSON ROTO directamente en la cola pagos.inventario-reservado
+enrutado=True
+--- Trazas del consumidor: error permanente -> DLQ (sin reintentos)
+
+pagos-worker-1  | 2026-12-09 07:20:12,551 ERROR [pagos.mq] [MQ] error permanente cola=pagos.inventario-reservado: mensaje invalido:
+JSONDecodeError("Expecting ',' delimiter: line 1 column 33 (char 32)") -> DLQ
+(esperando 7 s a que RabbitMQ refresque sus estadisticas...)
+  cola pagos.inventario-reservado.dlq     listos=1  sin-ack=0  consumidores=0
+  cola pagos.inventario-reservado         listos=0  sin-ack=0  consumidores=1
+--- Contenido de la DLQ
+  payload: {"esto":"no es un evento valido"
+--- El resto del flujo NO se bloquea: un pedido normal sigue completandose
+Pedido ddec3d82-a091-49d8-9e6b-98a7c848dcec -> CONFIRMADO (en 1.1 s)
+**********************
+Fin de la transcripción de Windows PowerShell
+Hora de finalización: 20261209022025
+**********************

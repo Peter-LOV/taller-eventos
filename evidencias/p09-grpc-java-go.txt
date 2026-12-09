@@ -1,0 +1,80 @@
+﻿**********************
+Inicio de la transcripción de Windows PowerShell
+Hora de inicio: 20261209023406
+Nombre de usuario: LAPTOP-VBOM54K9\DAMARIS
+Usuario RunAs: LAPTOP-VBOM54K9\DAMARIS
+Nombre de la configuración: 
+Máquina: LAPTOP-VBOM54K9 (Microsoft Windows NT 10.0.26300.0)
+Aplicación host: C:\windows\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "c:\Users\DAMARIS\AppData\Local\Programs\Microsoft VS Code\b26542a094\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Id. de proceso: 30348
+PSVersion: 5.1.26100.10068
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10068
+BuildVersion: 10.0.26100.10068
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+--- 1) Contrato proto/inventario.proto (de el se GENERAN el servidor Go y el cliente Java)
+syntax = "proto3";
+
+package inventario.v1;
+
+option java_package = "com.taller.pedidos.grpc";
+option java_multiple_files = true;
+option java_outer_classname = "InventarioProto";
+option go_package = "inventario/gen/inventariopb;inventariopb";
+
+// Contrato SINCRONO Java (servicio-pedidos) -> Go (servicio-inventario).
+// Los clientes y servidores se GENERAN a partir de este archivo (no se escriben a mano).
+service Inventario {
+  // Consulta existencia, disponibilidad y precio ANTES de crear el pedido. No modifica el estado.
+  rpc VerificarDisponibilidad (VerificarRequest) returns (VerificarResponse);
+}
+
+message VerificarRequest {
+  int64 producto_id = 1;
+  int32 cantidad = 2;
+}
+
+message VerificarResponse {
+  bool existe = 1;
+  bool disponible = 2;
+  int32 stock_actual = 3;
+  string precio_unitario = 4;  // decimal como texto ("899.90"): evita errores de coma flotante
+  string nombre = 5;
+  string mensaje = 6;
+}
+--- 2) Inspeccion del servidor Go con grpcurl (reflexion), ejecutado en un contenedor de la red de Compose
+
+
+--- 3) Llamada gRPC directa al servidor Go
+
+--- 4) Uso real desde Java: crear un pedido (Java llama a Go y usa precio y disponibilidad)
+HTTP 201 | total calculado por Java con el precio devuelto por Go = 1799.80
+
+
+disponible     : True
+stockActual    : 18
+precioUnitario : 899.90
+nombre         : Laptop 14"
+
+
+
+--- Trazas: cliente Java y servidor Go
+
+pedidos-1  | 2026-12-09T07:34:15.741Z  INFO 1 --- [servicio-pedidos] [nio-8080-exec-2] com.taller.pedidos.InventarioClient      : [gRPC]
+VerificarDisponibilidad producto=1 cantidad=2 -> existe=true disponible=true stock=18 precio=899.90 (9 ms)
+inventario-1  | 2026/12/09 07:29:43.871192 [gRPC] VerificarDisponibilidad producto=3 cantidad=2 -> disponible=true stock=80 (985.932┬Ás)
+inventario-1  | 2026/12/09 07:34:15.287646 [gRPC] VerificarDisponibilidad producto=1 cantidad=2 -> disponible=true stock=18 (1.162769ms)
+inventario-1  | 2026/12/09 07:34:15.738821 [gRPC] VerificarDisponibilidad producto=1 cantidad=2 -> disponible=true stock=18 (842.781┬Ás)
+--- Casos de la operacion: producto inexistente y stock insuficiente
+PS>ErrorTerminación(Invoke-WebRequest): "Error en el servidor remoto: (404) No se encontró."
+producto 9999 -> HTTP 404:
+PS>ErrorTerminación(Invoke-WebRequest): "Error en el servidor remoto: (409) Conflicto."
+cantidad 100000 -> HTTP 409:
+**********************
+Fin de la transcripción de Windows PowerShell
+Hora de finalización: 20261209023416
+**********************

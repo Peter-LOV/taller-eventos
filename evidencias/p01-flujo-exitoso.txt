@@ -1,0 +1,73 @@
+﻿**********************
+Inicio de la transcripción de Windows PowerShell
+Hora de inicio: 20261209013911
+Nombre de usuario: LAPTOP-VBOM54K9\DAMARIS
+Usuario RunAs: LAPTOP-VBOM54K9\DAMARIS
+Nombre de la configuración: 
+Máquina: LAPTOP-VBOM54K9 (Microsoft Windows NT 10.0.26300.0)
+Aplicación host: C:\windows\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "c:\Users\DAMARIS\AppData\Local\Programs\Microsoft VS Code\b26542a094\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Id. de proceso: 30348
+PSVersion: 5.1.26100.10068
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10068
+BuildVersion: 10.0.26100.10068
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Stock inicial del producto 1 (Go): 25
+--- 1) POST /api/pedidos  (Java valida por gRPC con Go y por REST con Python; guarda pedido + outbox)
+HTTP 201 | pedidoId=35644a90-5dc9-4198-a717-1afaf4495a18 | estado=CREADO | total=1799.80
+Verificacion gRPC (Go): disponible=True stock=25 precio=899.90
+--- 2) Esperando la convergencia de la Saga (eventos por RabbitMQ)...
+Estado final: CONFIRMADO (alcanzado en 1.7 s)
+--- 3) Recorrido de la Saga (historial persistido por Java)
+  estadoActual=CONFIRMADO  estadoFinal=True
+
+estado               detalle                                           fecha
+------               -------                                           -----
+CREADO               pedido creado; PedidoCreado guardado en el outbox 2026-12-09T06:39:12.826147Z
+INVENTARIO_RESERVADO evento InventarioReservado                        2026-12-09T06:39:13.842604Z
+CONFIRMADO           evento PagoAprobado                               2026-12-09T06:39:14.447203Z
+
+
+--- 4) Efectos persistidos por cada servicio
+Pago (Python):
+{
+    "pedidoId":  "35644a90-5dc9-4198-a717-1afaf4495a18",
+    "cantidad":  1,
+    "pagos":  [
+                  {
+                      "id":  "f1fd0fb9-d7d6-4de0-bd53-c6b3826165e9",
+                      "pedido_id":  "35644a90-5dc9-4198-a717-1afaf4495a18",
+                      "monto":  "1799.80",
+                      "estado":  "APROBADO",
+                      "motivo":  "ok",
+                      "creado_en":  "2026-12-09T06:39:13.843802+00:00"
+                  }
+              ]
+}
+Reserva (Go):
+{
+    "pedidoId":  "35644a90-5dc9-4198-a717-1afaf4495a18",
+    "productoId":  1,
+    "cantidad":  2,
+    "estado":  "RESERVADA",
+    "creadoEn":  "2026-12-09T06:39:13.264938Z",
+    "actualizadoEn":  "2026-12-09T06:39:13.264938Z"
+}
+Stock final del producto 1: 23  (esperado: 23)
+--- 5) Outbox de Java: eventos enviados
+
+tipo         routing_key   enviado_en                    intentos
+----         -----------   ----------                    --------
+PedidoCreado pedido.creado 2026-12-09T06:39:13.248+00:00        1
+
+
+--- 6) Trazas entre servicios con el mismo identificador (correlationId = pedidoId)
+
+**********************
+Fin de la transcripción de Windows PowerShell
+Hora de finalización: 20261209013915
+**********************

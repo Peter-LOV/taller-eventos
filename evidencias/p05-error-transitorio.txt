@@ -1,0 +1,54 @@
+﻿**********************
+Inicio de la transcripción de Windows PowerShell
+Hora de inicio: 20261209021641
+Nombre de usuario: LAPTOP-VBOM54K9\DAMARIS
+Usuario RunAs: LAPTOP-VBOM54K9\DAMARIS
+Nombre de la configuración: 
+Máquina: LAPTOP-VBOM54K9 (Microsoft Windows NT 10.0.26300.0)
+Aplicación host: C:\windows\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "c:\Users\DAMARIS\AppData\Local\Programs\Microsoft VS Code\b26542a094\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Id. de proceso: 30348
+PSVersion: 5.1.26100.10068
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10068
+BuildVersion: 10.0.26100.10068
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+--- Inyectando 2 fallos TRANSITORIOS en el worker de pagos (maximo de intentos = 3)
+HTTP 200 -> {"tipo":"transitorio","restantes":2}
+Pedido 19a51af6-eaa7-4e1e-9fd5-5f00b4d3d7bd creado
+Estado final: CONFIRMADO (en 7.1 s: incluye las esperas de 1 s y 2 s entre reintentos)
+--- Reintentos registrados por el consumidor Python
+
+pagos-worker-1  | 2026-12-09 06:39:13,849 INFO [pagos.worker] [PAGO] pedidoId=35644a90-5dc9-4198-a717-1afaf4495a18 monto=1799.80 ->
+APROBADO (ok); PagoAprobado guardado en outbox eventId=4264ee21-7d98-484d-bb90-7957874be9cc
+pagos-worker-1  | 2026-12-09 06:49:57,141 INFO [pagos.worker] [PAGO] pedidoId=56ee8e33-7ba0-47a6-bc5a-05f221cbfc50 monto=899.90 -> APROBADO
+(ok); PagoAprobado guardado en outbox eventId=948a33ee-5f1f-40bf-a5f8-343ad3e90f02
+pagos-worker-1  | 2026-12-09 07:06:20,758 INFO [pagos.worker] [PAGO] pedidoId=19b6fa2f-0f6c-42aa-bfa2-e02d3a03a026 monto=899.90 -> APROBADO
+(ok); PagoAprobado guardado en outbox eventId=b6744ada-db99-4c77-801f-75a956a967d5
+pagos-worker-1  | 2026-12-09 07:13:46,242 INFO [pagos.worker] [PAGO] pedidoId=6d3a3580-7e51-4d7c-8dec-a5e13287a71e monto=899.90 -> APROBADO
+(ok); PagoAprobado guardado en outbox eventId=34d9cd0d-ebd1-4969-b9fd-369521361565
+pagos-worker-1  | 2026-12-09 07:16:42,796 WARNING [pagos.mq] [MQ] error transitorio intento 1/3 cola=pagos.inventario-reservado: fallo
+transitorio inyectado para la prueba; reintento en 1.0 s
+pagos-worker-1  | 2026-12-09 07:16:43,813 WARNING [pagos.mq] [MQ] error transitorio intento 2/3 cola=pagos.inventario-reservado: fallo
+transitorio inyectado para la prueba; reintento en 2.0 s
+pagos-worker-1  | 2026-12-09 07:16:45,838 INFO [pagos.worker] [PAGO] pedidoId=19a51af6-eaa7-4e1e-9fd5-5f00b4d3d7bd monto=899.90 -> APROBADO
+(ok); PagoAprobado guardado en outbox eventId=1b0c8dba-608d-4670-bd74-32384b4ff880
+--- Fallos restantes (deben ser 0: se consumieron al reintentar)
+
+
+
+tipo        restantes
+----        ---------
+permanente          0
+transitorio         0
+
+
+--- DLQ: no debe haber mensajes nuevos porque el fallo desaparecio antes de agotar los intentos
+  cola pagos.inventario-reservado.dlq     listos=0  sin-ack=0  consumidores=0
+**********************
+Fin de la transcripción de Windows PowerShell
+Hora de finalización: 20261209021649
+**********************

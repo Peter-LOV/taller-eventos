@@ -1,0 +1,58 @@
+﻿**********************
+Inicio de la transcripción de Windows PowerShell
+Hora de inicio: 20261209022938
+Nombre de usuario: LAPTOP-VBOM54K9\DAMARIS
+Usuario RunAs: LAPTOP-VBOM54K9\DAMARIS
+Nombre de la configuración: 
+Máquina: LAPTOP-VBOM54K9 (Microsoft Windows NT 10.0.26300.0)
+Aplicación host: C:\windows\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "c:\Users\DAMARIS\AppData\Local\Programs\Microsoft VS Code\b26542a094\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Id. de proceso: 30348
+PSVersion: 5.1.26100.10068
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10068
+BuildVersion: 10.0.26100.10068
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Stock inicial del producto 3: 80
+--- >>> docker compose stop rabbitmq
+--- Creando un pedido con el broker CAIDO (gRPC, REST y la base de datos siguen disponibles)
+HTTP 201 | pedidoId=acd6717f-26da-4ede-8ae5-d94460a06848 | estado=CREADO
+--- Cambio local persistido + evento PENDIENTE en el outbox
+Estado del pedido: CREADO  (la Saga aun no avanza)
+Eventos pendientes en el outbox: 1
+
+tipo         routing_key   intentos ultimo_error
+----         -----------   -------- ------------
+PedidoCreado pedido.creado        1 java.net.SocketTimeoutException: Connect timed out
+
+
+
+pedidos-1  | 2026-12-09T07:29:43.888Z  INFO 1 --- [servicio-pedidos] [nio-8080-exec-5] com.taller.pedidos.PedidoService         : [PEDIDO]
+creado pedidoId=acd6717f-26da-4ede-8ae5-d94460a06848 estado=CREADO total=118.00 outbox eventId=42b9e220-8676-4351-9b50-3dfbd7e556b9
+pedidos-1  | 2026-12-09T07:29:46.304Z  WARN 1 --- [servicio-pedidos] [   scheduling-1] com.taller.pedidos.OutboxDispatcher      : [OUTBOX]
+no se pudo publicar eventId=42b9e220-8676-4351-9b50-3dfbd7e556b9 rk=pedido.creado (java.net.SocketTimeoutException: Connect timed out);
+queda PENDIENTE y se reintenta
+--- >>> docker compose start rabbitmq
+Estado final: CONFIRMADO (convergio en 23.2 s tras iniciar el broker)
+--- Outbox despachado y sin efectos duplicados
+Eventos pendientes ahora: 0
+Pagos del pedido: 1  (esperado: 1)
+Stock final del producto 3: 78  (esperado: 78, descontado UNA sola vez)
+  estadoActual=CONFIRMADO  estadoFinal=True
+
+
+
+estado               detalle                                           fecha
+------               -------                                           -----
+CREADO               pedido creado; PedidoCreado guardado en el outbox 2026-12-09T07:29:43.880728Z
+INVENTARIO_RESERVADO evento InventarioReservado                        2026-12-09T07:30:13.349224Z
+CONFIRMADO           evento PagoAprobado                               2026-12-09T07:30:13.360664Z
+
+
+**********************
+Fin de la transcripción de Windows PowerShell
+Hora de finalización: 20261209023013
+**********************

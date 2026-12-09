@@ -1,0 +1,33 @@
+﻿**********************
+Inicio de la transcripción de Windows PowerShell
+Hora de inicio: 20261209020340
+Nombre de usuario: LAPTOP-VBOM54K9\DAMARIS
+Usuario RunAs: LAPTOP-VBOM54K9\DAMARIS
+Nombre de la configuración: 
+Máquina: LAPTOP-VBOM54K9 (Microsoft Windows NT 10.0.26300.0)
+Aplicación host: C:\windows\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "c:\Users\DAMARIS\AppData\Local\Programs\Microsoft VS Code\b26542a094\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Id. de proceso: 30348
+PSVersion: 5.1.26100.10068
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10068
+BuildVersion: 10.0.26100.10068
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+--- Deteniendo el CONSUMIDOR Python (pagos-worker). La API REST de pagos sigue activa.
+--- Creando un pedido mientras el consumidor esta caido
+HTTP 201 | pedidoId=19b6fa2f-0f6c-42aa-bfa2-e02d3a03a026 | estado=CREADO
+Estado del pedido: INVENTARIO_RESERVADO  (Go ya reservo el stock; falta el pago porque el consumidor Python esta detenido)
+(esperando 7 s a que RabbitMQ refresque sus estadisticas...)
+--- Mensajes pendientes en la cola del consumidor detenido
+  cola pagos.inventario-reservado         listos=1  sin-ack=0  consumidores=0
+--- Las demas colas siguen siendo atendidas
+  cola inventario.pedido-creado           listos=0  sin-ack=0  consumidores=1
+  cola pedidos.saga                       listos=0  sin-ack=0  consumidores=1
+Siguiente paso: .\scripts\p03-recuperacion-consistencia.ps1  (pedido 19b6fa2f-0f6c-42aa-bfa2-e02d3a03a026)
+**********************
+Fin de la transcripción de Windows PowerShell
+Hora de finalización: 20261209020355
+**********************

@@ -1,0 +1,43 @@
+﻿**********************
+Inicio de la transcripción de Windows PowerShell
+Hora de inicio: 20261209023809
+Nombre de usuario: LAPTOP-VBOM54K9\DAMARIS
+Usuario RunAs: LAPTOP-VBOM54K9\DAMARIS
+Nombre de la configuración: 
+Máquina: LAPTOP-VBOM54K9 (Microsoft Windows NT 10.0.26300.0)
+Aplicación host: C:\windows\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "c:\Users\DAMARIS\AppData\Local\Programs\Microsoft VS Code\b26542a094\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Id. de proceso: 30348
+PSVersion: 5.1.26100.10068
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10068
+BuildVersion: 10.0.26100.10068
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Pedidos existentes antes de la falla: 9
+--- >>> docker compose stop inventario
+--- POST /api/pedidos con Go caido (el deadline de la llamada gRPC es de 2 s)
+PS>ErrorTerminación(Invoke-WebRequest): "Error en el servidor remoto: (503) Servidor no disponible."
+HTTP 503 en 2078 ms ->
+Pedidos despues de la falla: 9  (esperado: 9, NO se creo ningun pedido ni quedo estado a medias)
+--- Trazas del cliente gRPC en Java
+
+pedidos-1  | 2026-12-09T07:34:15.741Z  INFO 1 --- [servicio-pedidos] [nio-8080-exec-2] com.taller.pedidos.InventarioClient      : [gRPC]
+VerificarDisponibilidad producto=1 cantidad=2 -> existe=true disponible=true stock=18 precio=899.90 (9 ms)
+pedidos-1  | 2026-12-09T07:34:16.530Z  INFO 1 --- [servicio-pedidos] [nio-8080-exec-5] com.taller.pedidos.InventarioClient      : [gRPC]
+VerificarDisponibilidad producto=9999 cantidad=1 -> existe=false disponible=false stock=0 precio= (5 ms)
+pedidos-1  | 2026-12-09T07:34:16.616Z  INFO 1 --- [servicio-pedidos] [nio-8080-exec-7] com.taller.pedidos.InventarioClient      : [gRPC]
+VerificarDisponibilidad producto=1 cantidad=100000 -> existe=true disponible=false stock=16 precio=899.90 (5 ms)
+pedidos-1  | 2026-12-09T07:38:14.690Z  WARN 1 --- [servicio-pedidos] [nio-8080-exec-1] com.taller.pedidos.InventarioClient      : [gRPC]
+servicio-inventario no disponible (DEADLINE_EXCEEDED) tras 2012 ms
+--- >>> docker compose start inventario
+Go disponible: True (tras 0 s)
+--- Recuperacion: el mismo POST vuelve a funcionar y la Saga se completa
+HTTP 201 | pedidoId=5a8acf29-5627-4d2b-972c-1cc54d702a0c
+Estado final: CONFIRMADO
+**********************
+Fin de la transcripción de Windows PowerShell
+Hora de finalización: 20261209023820
+**********************

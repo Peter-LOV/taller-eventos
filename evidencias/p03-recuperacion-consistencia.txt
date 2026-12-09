@@ -1,0 +1,40 @@
+﻿**********************
+Inicio de la transcripción de Windows PowerShell
+Hora de inicio: 20261209020618
+Nombre de usuario: LAPTOP-VBOM54K9\DAMARIS
+Usuario RunAs: LAPTOP-VBOM54K9\DAMARIS
+Nombre de la configuración: 
+Máquina: LAPTOP-VBOM54K9 (Microsoft Windows NT 10.0.26300.0)
+Aplicación host: C:\windows\System32\WindowsPowerShell\v1.0\powershell.exe -noexit -command try { . "c:\Users\DAMARIS\AppData\Local\Programs\Microsoft VS Code\b26542a094\resources\app\out\vs\workbench\contrib\terminal\common\scripts\shellIntegration.ps1" } catch {}
+Id. de proceso: 30348
+PSVersion: 5.1.26100.10068
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10068
+BuildVersion: 10.0.26100.10068
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Pedido bajo observacion: 19b6fa2f-0f6c-42aa-bfa2-e02d3a03a026
+Estado ANTES de reiniciar el consumidor: INVENTARIO_RESERVADO
+  cola pagos.inventario-reservado         listos=1  sin-ack=0  consumidores=0
+--- >>> docker compose start pagos-worker
+Estado DESPUES: CONFIRMADO (convergio en 1.6 s)
+--- La cola se vacio y el consumidor volvio
+  cola pagos.inventario-reservado         listos=0  sin-ack=0  consumidores=1
+--- Historial de la Saga
+  estadoActual=CONFIRMADO  estadoFinal=True
+
+estado               detalle                                           fecha
+------               -------                                           -----
+CREADO               pedido creado; PedidoCreado guardado en el outbox 2026-12-09T07:03:45.157851Z
+INVENTARIO_RESERVADO evento InventarioReservado                        2026-12-09T07:03:46.143302Z
+CONFIRMADO           evento PagoAprobado                               2026-12-09T07:06:21.761824Z
+
+
+Pagos registrados para el pedido: 1  (esperado: 1)
+**********************
+Fin de la transcripción de Windows PowerShell
+Hora de finalización: 20261209020629
+**********************
